@@ -1,0 +1,40 @@
+
+services:
+
+  catalog:
+    build: .
+    command: python catalog/app.py
+    environment:
+      HOST: "0.0.0.0"
+      DB_PATH: /data/catalog.db
+    volumes:
+      - catalog_data:/data
+
+  order:
+    build: .
+    command: python order/app.py
+    environment:
+      HOST: "0.0.0.0"
+      CATALOG_URL: http://catalog:5001
+      DB_PATH: /data/orders.db
+    volumes:
+      - order_data:/data
+    depends_on:
+      - catalog
+
+  frontend:
+    build: .
+    command: python frontend/app.py
+    environment:
+      HOST: "0.0.0.0"
+      CATALOG_URL: http://catalog:5001
+      ORDER_URL: http://order:5002
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      - catalog
+      - order
+
+volumes:
+  catalog_data:
+  order_data:

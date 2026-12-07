@@ -11,8 +11,12 @@ CATALOG_URL = os.getenv(
     "CATALOG_URL", "http://127.0.0.1:5001"
 )
 
-DB_PATH = Path(__file__).resolve().parent / "orders.db"
-
+DB_PATH = Path(
+    os.getenv(
+        "DB_PATH",
+        str(Path(__file__).resolve().parent / "orders.db")
+    )
+)
 
 # Initialize the order database
 def init_db():
@@ -121,4 +125,8 @@ def purchase_book(book_id):
 
 if __name__ == "__main__":
     init_db()
-    app.run(host="127.0.0.1", port=5002, debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=5002,
+        debug=False
+    )

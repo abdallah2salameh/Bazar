@@ -1,4 +1,4 @@
-
+import os
 from flask import Flask, jsonify, request
 import sqlite3
 import math
@@ -7,8 +7,12 @@ from pathlib import Path
 app = Flask(__name__)
 
 # Database file location
-DB_PATH = Path(__file__).resolve().parent / "catalog.db"
-
+DB_PATH = Path(
+    os.getenv(
+        "DB_PATH",
+        str(Path(__file__).resolve().parent / "catalog.db")
+    )
+)
 
 # Open a connection to SQLite
 def get_db_connection():
@@ -172,4 +176,8 @@ def update_book(book_id):
 
 if __name__ == "__main__":
     init_db()
-    app.run(host="127.0.0.1", port=5001, debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=5001,
+        debug=False
+    )
