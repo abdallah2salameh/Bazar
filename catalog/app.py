@@ -1,90 +1,125 @@
 
-from flask import Flask, jsonify , request
+from flask import Flask, jsonify, request
+import sqlite3
+import math
+from pathlib import Path
 
 app = Flask(__name__)
 
-# Temporary book catalog
-books = {
-    1: {
-        "title": "How to get a good grade in DOS in 40 minutes a day",
-        "topic": "distributed systems",
-        "quantity": 10,
-        "price": 40
-    },
-    2: {
-        "title": "RPCs for Noobs",
-        "topic": "distributed systems",
-        "quantity": 5,
-        "price": 50
-    },
-    3: {
-        "title": "Xen and the Art of Surviving Undergraduate School",
-        "topic": "undergraduate school",
-        "quantity": 8,
-        "price": 35
-    },
-    4: {
-        "title": "Cooking for the Impatient Undergrad",
-        "topic": "undergraduate school",
-        "quantity": 6,
-        "price": 25
-    }
-}
+# Database file location
+DB_PATH = Path(__file__).resolve().parent / "catalog.db"
 
 
+# Open a connection to SQLite
+def get_db_connection():
+    conn = sqlite3.connect(DB_PATH, timeout=10)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+# Create database and insert the initial books
+def init_db():
+    conn = get_db_connection()
+
+    try:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS books (
+                id INTEGER PRIMARY KEY,
+                title TEXT NOT NULL,
+                topic TEXT NOT NULL,
+                quantity INTEGER NOT NULL CHECK(quantity >= 0),
+                price REAL NOT NULL CHECK(price >= 0)
+            )
+        """)
+
+        initial_books = [
+            (1, "How to get a good grade in DOS in 40 minutes a day",
+             "distributed systems", 10, 40),
+
+            (2, "RPCs for Noobs",
+             "distributed systems", 5, 50),
+
+            (3, "Xen and the Art of Surviving Undergraduate School",
+             "undergraduate school", 8, 35),
+
+            (4, "Cooking for the Impatient Undergrad",
+             "undergraduate school", 6, 25)
+        ]
+
+        # Existing records will not be reset
+        conn.executemany("""
+            INSERT OR IGNORE INTO books
+            (id, title, topic, quantity, price)
+            VALUES (?, ?, ?, ?, ?)
+        """, initial_books)
+
+        conn.commit()
+
+    finally:
+        conn.close()
+
+
+# GET /info/2
 @app.route("/info/<int:book_id>", methods=["GET"])
 def get_book_info(book_id):
-    book = books.get(book_id)
+    conn = get_db_connection()
+
+    try:
+        book = conn.execute(
+            "SELECT * FROM books WHERE id = ?",
+            (book_id,)
+        ).fetchone()
+    finally:
+        conn.close()
 
     if book is None:
         return jsonify({"error": "Book not found"}), 404
 
-    return jsonify(book), 200
+    return jsonify(dict(book)), 200
 
 
+# GET /search/distributed systems
 @app.route("/search/<string:topic>", methods=["GET"])
 def search_books(topic):
-    results = []
+    conn = get_db_connection()
 
-    for book_id, book in books.items():
-        if book["topic"].lower() == topic.lower():
-            results.append({
-                "id": book_id,
-                "title": book["title"]
-            })
+    try:
+        books = conn.execute("""
+            SELECT id, title FROM books
+            WHERE LOWER(topic) = LOWER(?)
+            ORDER BY id
+        """, (topic,)).fetchall()
+    finally:
+        conn.close()
 
-    return jsonify(results), 200
+    return jsonify([dict(book) for book in books]), 200
 
 
+# PATCH /update/2
 @app.route("/update/<int:book_id>", methods=["PATCH"])
 def update_book(book_id):
-    book = books.get(book_id)
-
-    if book is None:
-        return jsonify({"error": "Book not found"}), 404
-
     data = request.get_json(silent=True)
 
-    if not isinstance(data, dict):
+    if not isinstance(data, dict) or not data:
         return jsonify({"error": "Invalid JSON"}), 400
 
-    if not data or any(
-        key not in ("price", "quantity_delta") for key in data
-    ):
+    if any(key not in ("price", "quantity_delta") for key in data):
         return jsonify({"error": "Invalid update fields"}), 400
 
-    new_price = book["price"]
-    new_quantity = book["quantity"]
+    updates = []
+    params = []
 
     if "price" in data:
         price = data["price"]
 
         if (isinstance(price, bool)
                 or not isinstance(price, (int, float))
-                or not 0 <= price < float("inf")):
+                or not math.isfinite(price)
+                or price < 0):
             return jsonify({"error": "Invalid price"}), 400
 
-        new_price = price
+        updates.append("price = ?")
+        params.append(price)
 
     if "quantity_delta" in data:
         delta = data["quantity_delta"]
@@ -92,18 +127,49 @@ def update_book(book_id):
         if type(delta) is not int:
             return jsonify({"error": "Invalid quantity delta"}), 400
 
-        new_quantity += delta
+        updates.append("quantity = quantity + ?")
+        params.append(delta)
 
-        if new_quantity < 0:
+    sql = f"UPDATE books SET {', '.join(updates)} WHERE id = ?"
+    params.append(book_id)
+
+    # Prevent stock from becoming negative
+    if "quantity_delta" in data:
+        sql += " AND quantity + ? >= 0"
+        params.append(delta)
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.execute(sql, params)
+
+        if cursor.rowcount == 0:
+            exists = conn.execute(
+                "SELECT id FROM books WHERE id = ?",
+                (book_id,)
+            ).fetchone()
+
+            if exists is None:
+                return jsonify({"error": "Book not found"}), 404
+
             return jsonify({"error": "Insufficient stock"}), 409
 
-    book["price"] = new_price
-    book["quantity"] = new_quantity
+        conn.commit()
 
-    return jsonify({
-        "message": "Book updated successfully",
-        "book": book
-    }), 200
+        book = conn.execute(
+            "SELECT * FROM books WHERE id = ?",
+            (book_id,)
+        ).fetchone()
+
+        return jsonify({
+            "message": "Book updated successfully",
+            "book": dict(book)
+        }), 200
+
+    finally:
+        conn.close()
+
 
 if __name__ == "__main__":
+    init_db()
     app.run(host="127.0.0.1", port=5001, debug=True)
