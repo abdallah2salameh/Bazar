@@ -1,0 +1,103 @@
+=== BAZAR LAB - SAMPLE OUTPUT ===
+=== SEARCH TEST ===
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.12.16
+Date: Tue, 08 Dec 2026 22:12:45 GMT
+Content-Type: application/json
+Content-Length: 106
+Connection: close
+
+[{"id":1,"title":"How to get a good grade in DOS in 40 minutes a day"},{"id":2,"title":"RPCs for Noobs"}]
+=== BOOK INFO BEFORE PURCHASE ===
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.12.16
+Date: Tue, 08 Dec 2026 22:12:45 GMT
+Content-Type: application/json
+Content-Length: 90
+Connection: close
+
+{"id":2,"price":50.0,"quantity":3,"title":"RPCs for Noobs","topic":"distributed systems"}
+=== SUCCESSFUL PURCHASE ===
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.12.16
+Date: Tue, 08 Dec 2026 22:12:45 GMT
+Content-Type: application/json
+Content-Length: 86
+Connection: close
+
+{"book_id":2,"message":"bought book RPCs for Noobs","order_id":4,"remaining_stock":2}
+=== BOOK INFO AFTER PURCHASE ===
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.12.16
+Date: Tue, 08 Dec 2026 22:12:45 GMT
+Content-Type: application/json
+Content-Length: 90
+Connection: close
+
+{"id":2,"price":50.0,"quantity":2,"title":"RPCs for Noobs","topic":"distributed systems"}
+=== OUT OF STOCK TEST ===
+HTTP/1.1 409 CONFLICT
+Server: Werkzeug/3.1.9 Python/3.12.16
+Date: Tue, 08 Dec 2026 22:12:45 GMT
+Content-Type: application/json
+Content-Length: 25
+Connection: close
+
+{"error":"Out of stock"}
+=== SERVICE LOGS ===
+order-1     |  * Serving Flask app 'app'
+order-1     |  * Debug mode: off
+order-1     | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+order-1     |  * Running on all addresses (0.0.0.0)
+order-1     |  * Running on http://127.0.0.1:5002
+order-1     |  * Running on http://172.18.0.3:5002
+order-1     | [33mPress CTRL+C to quit[0m
+order-1     |  * Serving Flask app 'app'
+order-1     |  * Debug mode: off
+order-1     | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+order-1     |  * Running on all addresses (0.0.0.0)
+order-1     |  * Running on http://127.0.0.1:5002
+order-1     |  * Running on http://172.18.0.3:5002
+order-1     | [33mPress CTRL+C to quit[0m
+order-1     | 172.18.0.4 - - [08/Dec/2026 22:12:45] "POST /purchase/2 HTTP/1.1" 200 -
+order-1     | 172.18.0.4 - - [08/Dec/2026 22:12:45] "[31m[1mPOST /purchase/4 HTTP/1.1[0m" 409 -
+frontend-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+frontend-1  |   File "/usr/local/lib/python3.12/site-packages/requests/sessions.py", line 784, in send
+frontend-1  |     r = adapter.send(request, **kwargs)
+frontend-1  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+frontend-1  |   File "/usr/local/lib/python3.12/site-packages/requests/adapters.py", line 729, in send
+frontend-1  |     raise ConnectionError(e, request=request)
+frontend-1  | requests.exceptions.ConnectionError: HTTPConnectionPool(host='order', port=5002): Max retries exceeded with url: /purchase/2 (Caused by NameResolutionError("HTTPConnection(host='order', port=5002): Failed to resolve 'order' ([Errno -2] Name or service not known)"))
+frontend-1  | 172.18.0.1 - - [08/Dec/2026 22:02:45] "[35m[1mPOST /purchase/2 HTTP/1.1[0m" 502 -
+frontend-1  | [2026-12-08 22:02:54,374] INFO in app: GET /info/2 -> HTTP 200
+catalog-1   |  * Running on all addresses (0.0.0.0)
+catalog-1   |  * Running on http://127.0.0.1:5001
+catalog-1   |  * Running on http://172.18.0.2:5001
+catalog-1   | [33mPress CTRL+C to quit[0m
+catalog-1   |  * Serving Flask app 'app'
+catalog-1   |  * Debug mode: off
+catalog-1   | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+catalog-1   |  * Running on all addresses (0.0.0.0)
+catalog-1   |  * Running on http://127.0.0.1:5001
+catalog-1   |  * Running on http://172.18.0.2:5001
+catalog-1   | [33mPress CTRL+C to quit[0m
+catalog-1   | 172.18.0.4 - - [08/Dec/2026 22:01:08] "GET /info/2 HTTP/1.1" 200 -
+catalog-1   | 172.18.0.4 - - [08/Dec/2026 22:02:06] "GET /info/2 HTTP/1.1" 200 -
+catalog-1   | 172.18.0.4 - - [08/Dec/2026 22:02:54] "GET /info/2 HTTP/1.1" 200 -
+catalog-1   | 172.18.0.4 - - [08/Dec/2026 22:12:45] "GET /search/distributed%20systems HTTP/1.1" 200 -
+catalog-1   | 172.18.0.4 - - [08/Dec/2026 22:12:45] "GET /info/2 HTTP/1.1" 200 -
+catalog-1   | 172.18.0.3 - - [08/Dec/2026 22:12:45] "GET /info/2 HTTP/1.1" 200 -
+catalog-1   | 172.18.0.3 - - [08/Dec/2026 22:12:45] "PATCH /update/2 HTTP/1.1" 200 -
+catalog-1   | 172.18.0.4 - - [08/Dec/2026 22:12:45] "GET /info/2 HTTP/1.1" 200 -
+catalog-1   | 172.18.0.3 - - [08/Dec/2026 22:12:45] "GET /info/4 HTTP/1.1" 200 -
+frontend-1  | 172.18.0.1 - - [08/Dec/2026 22:02:54] "GET /info/2 HTTP/1.1" 200 -
+frontend-1  | [2026-12-08 22:12:45,035] INFO in app: GET /search/distributed%20systems -> HTTP 200
+frontend-1  | 172.18.0.1 - - [08/Dec/2026 22:12:45] "GET /search/distributed%20systems HTTP/1.1" 200 -
+frontend-1  | [2026-12-08 22:12:45,126] INFO in app: GET /info/2 -> HTTP 200
+frontend-1  | 172.18.0.1 - - [08/Dec/2026 22:12:45] "GET /info/2 HTTP/1.1" 200 -
+frontend-1  | [2026-12-08 22:12:45,271] INFO in app: POST /purchase/2 -> HTTP 200
+frontend-1  | 172.18.0.1 - - [08/Dec/2026 22:12:45] "POST /purchase/2 HTTP/1.1" 200 -
+frontend-1  | [2026-12-08 22:12:45,332] INFO in app: GET /info/2 -> HTTP 200
+frontend-1  | 172.18.0.1 - - [08/Dec/2026 22:12:45] "GET /info/2 HTTP/1.1" 200 -
+frontend-1  | [2026-12-08 22:12:45,432] INFO in app: POST /purchase/4 -> HTTP 409
+frontend-1  | 172.18.0.1 - - [08/Dec/2026 22:12:45] "[31m[1mPOST /purchase/4 HTTP/1.1[0m" 409 -
