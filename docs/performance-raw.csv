@@ -1,0 +1,441 @@
+experiment,request,latency_ms
+Query without cache,1,26.5921
+Query without cache,2,12.411
+Query without cache,3,6.7118
+Query without cache,4,13.438
+Query without cache,5,31.0893
+Query without cache,6,33.0399
+Query without cache,7,5.9267
+Query without cache,8,28.3705
+Query without cache,9,6.511
+Query without cache,10,13.6661
+Query without cache,11,6.621
+Query without cache,12,15.2248
+Query without cache,13,6.9983
+Query without cache,14,12.1171
+Query without cache,15,5.9184
+Query without cache,16,22.9513
+Query without cache,17,6.8758
+Query without cache,18,26.7967
+Query without cache,19,24.5071
+Query without cache,20,12.9126
+Query without cache,21,6.3353
+Query without cache,22,11.4276
+Query without cache,23,5.7932
+Query without cache,24,29.0989
+Query without cache,25,5.9032
+Query without cache,26,24.3514
+Query without cache,27,6.0125
+Query without cache,28,10.3162
+Query without cache,29,6.1921
+Query without cache,30,10.7968
+Query without cache,31,5.6997
+Query without cache,32,23.264
+Query without cache,33,6.15
+Query without cache,34,25.7596
+Query without cache,35,5.3663
+Query without cache,36,24.6592
+Query without cache,37,27.5681
+Query without cache,38,33.2523
+Query without cache,39,27.8964
+Query without cache,40,34.7841
+Query without cache,41,5.9614
+Query without cache,42,25.0709
+Query without cache,43,25.7725
+Query without cache,44,10.3432
+Query without cache,45,5.5213
+Query without cache,46,34.6084
+Query without cache,47,5.4695
+Query without cache,48,9.8121
+Query without cache,49,25.689
+Query without cache,50,10.5309
+Query without cache,51,5.4891
+Query without cache,52,9.2982
+Query without cache,53,6.217
+Query without cache,54,8.9502
+Query without cache,55,5.2836
+Query without cache,56,9.0827
+Query without cache,57,6.109
+Query without cache,58,10.431
+Query without cache,59,5.5386
+Query without cache,60,9.5652
+Query without cache,61,19.7978
+Query without cache,62,10.9948
+Query without cache,63,5.8177
+Query without cache,64,10.8619
+Query without cache,65,5.7569
+Query without cache,66,10.6135
+Query without cache,67,5.5327
+Query without cache,68,10.5207
+Query without cache,69,6.6239
+Query without cache,70,10.8951
+Query without cache,71,6.6189
+Query without cache,72,33.114
+Query without cache,73,10.6817
+Query without cache,74,15.8694
+Query without cache,75,8.2625
+Query without cache,76,24.9474
+Query without cache,77,9.0005
+Query without cache,78,16.1021
+Query without cache,79,8.9107
+Query without cache,80,13.7642
+Query without cache,81,6.4301
+Query without cache,82,35.2154
+Query without cache,83,24.7943
+Query without cache,84,37.4106
+Query without cache,85,7.2541
+Query without cache,86,13.0646
+Query without cache,87,6.5254
+Query without cache,88,12.8039
+Query without cache,89,6.3786
+Query without cache,90,12.8067
+Query without cache,91,8.2892
+Query without cache,92,14.911
+Query without cache,93,8.3412
+Query without cache,94,10.7364
+Query without cache,95,5.6092
+Query without cache,96,29.4046
+Query without cache,97,5.4061
+Query without cache,98,24.3649
+Query without cache,99,28.4593
+Query without cache,100,9.75
+Query with cache,1,3.3505
+Query with cache,2,4.866
+Query with cache,3,3.6185
+Query with cache,4,19.8599
+Query with cache,5,3.2496
+Query with cache,6,27.0688
+Query with cache,7,4.1713
+Query with cache,8,3.4896
+Query with cache,9,3.075
+Query with cache,10,20.0127
+Query with cache,11,15.2006
+Query with cache,12,3.4037
+Query with cache,13,27.0405
+Query with cache,14,15.7939
+Query with cache,15,3.2357
+Query with cache,16,27.063
+Query with cache,17,4.1865
+Query with cache,18,26.9435
+Query with cache,19,4.2012
+Query with cache,20,6.1703
+Query with cache,21,3.2211
+Query with cache,22,17.6138
+Query with cache,23,2.9492
+Query with cache,24,3.4334
+Query with cache,25,23.7836
+Query with cache,26,15.1734
+Query with cache,27,15.6792
+Query with cache,28,3.0546
+Query with cache,29,27.6409
+Query with cache,30,3.1829
+Query with cache,31,27.5238
+Query with cache,32,2.8318
+Query with cache,33,2.8555
+Query with cache,34,3.3034
+Query with cache,35,7.1998
+Query with cache,36,3.556
+Query with cache,37,26.2403
+Query with cache,38,3.7917
+Query with cache,39,3.4124
+Query with cache,40,4.377
+Query with cache,41,3.6805
+Query with cache,42,3.415
+Query with cache,43,3.0138
+Query with cache,44,23.9372
+Query with cache,45,3.7847
+Query with cache,46,3.0521
+Query with cache,47,23.7822
+Query with cache,48,14.8446
+Query with cache,49,2.9115
+Query with cache,50,2.9547
+Query with cache,51,25.0657
+Query with cache,52,15.6949
+Query with cache,53,4.8607
+Query with cache,54,3.5289
+Query with cache,55,4.6488
+Query with cache,56,3.8828
+Query with cache,57,3.1082
+Query with cache,58,25.383
+Query with cache,59,3.0878
+Query with cache,60,4.0561
+Query with cache,61,24.1537
+Query with cache,62,15.5013
+Query with cache,63,13.744
+Query with cache,64,2.7793
+Query with cache,65,3.5413
+Query with cache,66,25.9172
+Query with cache,67,15.4015
+Query with cache,68,15.1094
+Query with cache,69,15.8133
+Query with cache,70,15.8095
+Query with cache,71,14.8882
+Query with cache,72,2.996
+Query with cache,73,27.5333
+Query with cache,74,3.398
+Query with cache,75,28.6109
+Query with cache,76,2.9032
+Query with cache,77,2.4956
+Query with cache,78,2.5188
+Query with cache,79,22.6755
+Query with cache,80,3.7841
+Query with cache,81,2.6836
+Query with cache,82,2.4429
+Query with cache,83,2.3074
+Query with cache,84,2.6044
+Query with cache,85,2.4215
+Query with cache,86,14.2413
+Query with cache,87,2.6519
+Query with cache,88,2.4177
+Query with cache,89,2.4202
+Query with cache,90,24.0643
+Query with cache,91,3.5306
+Query with cache,92,26.6201
+Query with cache,93,15.6893
+Query with cache,94,2.9304
+Query with cache,95,3.1016
+Query with cache,96,24.0745
+Query with cache,97,3.5598
+Query with cache,98,3.5264
+Query with cache,99,23.5087
+Query with cache,100,2.9656
+Purchase without cache,1,122.7443
+Purchase without cache,2,93.2891
+Purchase without cache,3,95.5489
+Purchase without cache,4,124.4334
+Purchase without cache,5,95.0495
+Purchase without cache,6,110.6598
+Purchase without cache,7,91.1778
+Purchase without cache,8,92.1357
+Purchase without cache,9,99.7573
+Purchase without cache,10,129.3208
+Purchase without cache,11,102.3929
+Purchase without cache,12,118.9484
+Purchase without cache,13,112.5966
+Purchase without cache,14,91.3133
+Purchase without cache,15,95.5745
+Purchase without cache,16,113.884
+Purchase without cache,17,102.2166
+Purchase without cache,18,88.6777
+Purchase without cache,19,109.5849
+Purchase without cache,20,135.2169
+Purchase without cache,21,101.3986
+Purchase without cache,22,111.1529
+Purchase without cache,23,95.804
+Purchase without cache,24,95.9588
+Purchase without cache,25,109.5351
+Purchase without cache,26,98.4856
+Purchase without cache,27,99.4378
+Purchase without cache,28,88.2002
+Purchase without cache,29,93.022
+Purchase without cache,30,92.0807
+Purchase with cache,1,94.5938
+Purchase with cache,2,103.574
+Purchase with cache,3,95.4607
+Purchase with cache,4,92.076
+Purchase with cache,5,97.5999
+Purchase with cache,6,98.2727
+Purchase with cache,7,93.8937
+Purchase with cache,8,92.7827
+Purchase with cache,9,95.3164
+Purchase with cache,10,143.2165
+Purchase with cache,11,96.0756
+Purchase with cache,12,115.9423
+Purchase with cache,13,94.2088
+Purchase with cache,14,186.2251
+Purchase with cache,15,95.1734
+Purchase with cache,16,90.5176
+Purchase with cache,17,92.5818
+Purchase with cache,18,106.8136
+Purchase with cache,19,93.4328
+Purchase with cache,20,91.3851
+Purchase with cache,21,99.3563
+Purchase with cache,22,109.2253
+Purchase with cache,23,93.6784
+Purchase with cache,24,116.315
+Purchase with cache,25,115.0789
+Purchase with cache,26,95.3507
+Purchase with cache,27,107.438
+Purchase with cache,28,99.4067
+Purchase with cache,29,124.5099
+Purchase with cache,30,93.4065
+Update consistency write,1,49.9314
+Update consistency write,2,62.0314
+Update consistency write,3,45.9244
+Update consistency write,4,50.3962
+Update consistency write,5,71.7327
+Update consistency write,6,63.2344
+Update consistency write,7,49.349
+Update consistency write,8,58.7382
+Update consistency write,9,67.5691
+Update consistency write,10,54.1345
+Update consistency write,11,77.9547
+Update consistency write,12,50.8526
+Update consistency write,13,50.3509
+Update consistency write,14,72.9876
+Update consistency write,15,64.4715
+Update consistency write,16,48.4241
+Update consistency write,17,50.0385
+Update consistency write,18,48.2484
+Update consistency write,19,71.381
+Update consistency write,20,51.5941
+Update consistency write,21,76.8848
+Update consistency write,22,51.3689
+Update consistency write,23,75.5862
+Update consistency write,24,46.0985
+Update consistency write,25,64.1999
+Update consistency write,26,63.298
+Update consistency write,27,48.7671
+Update consistency write,28,64.6934
+Update consistency write,29,55.5157
+Update consistency write,30,63.8916
+Cache miss after update,1,10.1602
+Cache miss after update,2,9.7009
+Cache miss after update,3,26.7544
+Cache miss after update,4,9.3509
+Cache miss after update,5,20.9565
+Cache miss after update,6,35.6133
+Cache miss after update,7,35.4879
+Cache miss after update,8,9.8759
+Cache miss after update,9,10.0882
+Cache miss after update,10,25.8403
+Cache miss after update,11,32.2135
+Cache miss after update,12,12.5223
+Cache miss after update,13,9.384
+Cache miss after update,14,10.0828
+Cache miss after update,15,11.053
+Cache miss after update,16,10.1056
+Cache miss after update,17,11.0197
+Cache miss after update,18,11.7616
+Cache miss after update,19,9.8968
+Cache miss after update,20,10.4756
+Cache miss after update,21,33.4129
+Cache miss after update,22,30.6505
+Cache miss after update,23,12.0748
+Cache miss after update,24,10.2334
+Cache miss after update,25,23.2029
+Cache miss after update,26,10.0189
+Cache miss after update,27,32.481
+Cache miss after update,28,9.3995
+Cache miss after update,29,32.1239
+Cache miss after update,30,17.7577
+Cache hit after update,1,2.8489
+Cache hit after update,2,17.4811
+Cache hit after update,3,23.4792
+Cache hit after update,4,3.0945
+Cache hit after update,5,2.8494
+Cache hit after update,6,22.8234
+Cache hit after update,7,19.5713
+Cache hit after update,8,2.694
+Cache hit after update,9,12.7335
+Cache hit after update,10,2.7643
+Cache hit after update,11,2.7503
+Cache hit after update,12,4.618
+Cache hit after update,13,21.2177
+Cache hit after update,14,4.0285
+Cache hit after update,15,3.0928
+Cache hit after update,16,3.8864
+Cache hit after update,17,4.079
+Cache hit after update,18,3.1939
+Cache hit after update,19,3.1373
+Cache hit after update,20,2.7298
+Cache hit after update,21,2.8896
+Cache hit after update,22,3.1428
+Cache hit after update,23,18.6862
+Cache hit after update,24,2.8949
+Cache hit after update,25,2.8606
+Cache hit after update,26,2.8633
+Cache hit after update,27,23.9824
+Cache hit after update,28,15.6821
+Cache hit after update,29,4.4304
+Cache hit after update,30,4.5711
+Purchase consistency write,1,124.4562
+Purchase consistency write,2,93.1145
+Purchase consistency write,3,97.7873
+Purchase consistency write,4,95.1161
+Purchase consistency write,5,106.441
+Purchase consistency write,6,91.0324
+Purchase consistency write,7,94.4654
+Purchase consistency write,8,92.7176
+Purchase consistency write,9,97.8129
+Purchase consistency write,10,104.2362
+Purchase consistency write,11,119.0414
+Purchase consistency write,12,119.1147
+Purchase consistency write,13,95.4331
+Purchase consistency write,14,93.3986
+Purchase consistency write,15,95.6801
+Purchase consistency write,16,94.189
+Purchase consistency write,17,114.6432
+Purchase consistency write,18,127.9173
+Purchase consistency write,19,114.9335
+Purchase consistency write,20,125.0619
+Purchase consistency write,21,117.2242
+Purchase consistency write,22,104.3688
+Purchase consistency write,23,90.878
+Purchase consistency write,24,119.9736
+Purchase consistency write,25,93.2146
+Purchase consistency write,26,100.8278
+Purchase consistency write,27,108.118
+Purchase consistency write,28,106.2543
+Purchase consistency write,29,123.0925
+Purchase consistency write,30,106.1787
+Cache miss after purchase,1,9.8419
+Cache miss after purchase,2,30.912
+Cache miss after purchase,3,9.8037
+Cache miss after purchase,4,5.6978
+Cache miss after purchase,5,9.9867
+Cache miss after purchase,6,5.7734
+Cache miss after purchase,7,9.6522
+Cache miss after purchase,8,5.3084
+Cache miss after purchase,9,10.0323
+Cache miss after purchase,10,7.5919
+Cache miss after purchase,11,10.4442
+Cache miss after purchase,12,5.3341
+Cache miss after purchase,13,9.9452
+Cache miss after purchase,14,5.7011
+Cache miss after purchase,15,22.1787
+Cache miss after purchase,16,27.826
+Cache miss after purchase,17,10.3645
+Cache miss after purchase,18,6.3923
+Cache miss after purchase,19,10.175
+Cache miss after purchase,20,5.5525
+Cache miss after purchase,21,24.1445
+Cache miss after purchase,22,26.5872
+Cache miss after purchase,23,20.7505
+Cache miss after purchase,24,29.3016
+Cache miss after purchase,25,9.9889
+Cache miss after purchase,26,21.8283
+Cache miss after purchase,27,24.0823
+Cache miss after purchase,28,32.3776
+Cache miss after purchase,29,10.7784
+Cache miss after purchase,30,19.0659
+Cache hit after purchase,1,2.7872
+Cache hit after purchase,2,3.4339
+Cache hit after purchase,3,2.8461
+Cache hit after purchase,4,3.0242
+Cache hit after purchase,5,2.7556
+Cache hit after purchase,6,2.8583
+Cache hit after purchase,7,3.2422
+Cache hit after purchase,8,2.6956
+Cache hit after purchase,9,2.9718
+Cache hit after purchase,10,20.9053
+Cache hit after purchase,11,22.1429
+Cache hit after purchase,12,2.7282
+Cache hit after purchase,13,2.9227
+Cache hit after purchase,14,2.8979
+Cache hit after purchase,15,2.9829
+Cache hit after purchase,16,7.407
+Cache hit after purchase,17,2.9596
+Cache hit after purchase,18,2.8126
+Cache hit after purchase,19,2.735
+Cache hit after purchase,20,17.443
+Cache hit after purchase,21,2.8555
+Cache hit after purchase,22,27.9318
+Cache hit after purchase,23,23.5252
+Cache hit after purchase,24,28.1677
+Cache hit after purchase,25,21.5475
+Cache hit after purchase,26,28.0849
+Cache hit after purchase,27,4.1071
+Cache hit after purchase,28,27.3488
+Cache hit after purchase,29,3.6472
+Cache hit after purchase,30,3.1238

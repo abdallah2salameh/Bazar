@@ -1,0 +1,11 @@
+experiment,requests,average_ms,median_ms,min_ms,max_ms,p95_ms
+Query without cache,100,14.3669,10.5722,5.2836,37.4106,33.114
+Query with cache,100,10.3285,3.8372,2.3074,28.6109,27.063
+Purchase without cache,30,103.6533,99.5975,88.2002,135.2169,129.3208
+Purchase with cache,30,104.0969,95.7682,90.5176,186.2251,143.2165
+Update consistency write,30,58.9883,57.127,45.9244,77.9547,76.8848
+Cache miss after update,30,17.79,11.4073,9.3509,35.6133,35.4879
+Cache hit after update,30,8.1692,3.5402,2.694,23.9824,23.4792
+Purchase consistency write,30,105.5574,104.3025,90.878,127.9173,125.0619
+Cache miss after purchase,30,14.5806,10.1036,5.3084,32.3776,30.912
+Cache hit after purchase,30,9.4964,3.074,2.6956,28.1677,28.0849

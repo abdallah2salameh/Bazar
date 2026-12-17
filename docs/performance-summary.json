@@ -1,0 +1,103 @@
+{
+    "summary": {
+        "query_improvement_percent": 28.1089,
+        "query_speedup": 1.391,
+        "purchase_improvement_percent": -0.428,
+        "update_consistency_passed": 30,
+        "purchase_consistency_passed": 30,
+        "test_orders_created": 90,
+        "measurement_note": "Client-observed end-to-end latency. Cache-disabled mode retains invalidation protocol. Consistency write latency includes database writes and replication."
+    },
+    "results": [
+        {
+            "experiment": "Query without cache",
+            "requests": 100,
+            "average_ms": 14.3669,
+            "median_ms": 10.5722,
+            "min_ms": 5.2836,
+            "max_ms": 37.4106,
+            "p95_ms": 33.114
+        },
+        {
+            "experiment": "Query with cache",
+            "requests": 100,
+            "average_ms": 10.3285,
+            "median_ms": 3.8372,
+            "min_ms": 2.3074,
+            "max_ms": 28.6109,
+            "p95_ms": 27.063
+        },
+        {
+            "experiment": "Purchase without cache",
+            "requests": 30,
+            "average_ms": 103.6533,
+            "median_ms": 99.5975,
+            "min_ms": 88.2002,
+            "max_ms": 135.2169,
+            "p95_ms": 129.3208
+        },
+        {
+            "experiment": "Purchase with cache",
+            "requests": 30,
+            "average_ms": 104.0969,
+            "median_ms": 95.7682,
+            "min_ms": 90.5176,
+            "max_ms": 186.2251,
+            "p95_ms": 143.2165
+        },
+        {
+            "experiment": "Update consistency write",
+            "requests": 30,
+            "average_ms": 58.9883,
+            "median_ms": 57.127,
+            "min_ms": 45.9244,
+            "max_ms": 77.9547,
+            "p95_ms": 76.8848
+        },
+        {
+            "experiment": "Cache miss after update",
+            "requests": 30,
+            "average_ms": 17.79,
+            "median_ms": 11.4073,
+            "min_ms": 9.3509,
+            "max_ms": 35.6133,
+            "p95_ms": 35.4879
+        },
+        {
+            "experiment": "Cache hit after update",
+            "requests": 30,
+            "average_ms": 8.1692,
+            "median_ms": 3.5402,
+            "min_ms": 2.694,
+            "max_ms": 23.9824,
+            "p95_ms": 23.4792
+        },
+        {
+            "experiment": "Purchase consistency write",
+            "requests": 30,
+            "average_ms": 105.5574,
+            "median_ms": 104.3025,
+            "min_ms": 90.878,
+            "max_ms": 127.9173,
+            "p95_ms": 125.0619
+        },
+        {
+            "experiment": "Cache miss after purchase",
+            "requests": 30,
+            "average_ms": 14.5806,
+            "median_ms": 10.1036,
+            "min_ms": 5.3084,
+            "max_ms": 32.3776,
+            "p95_ms": 30.912
+        },
+        {
+            "experiment": "Cache hit after purchase",
+            "requests": 30,
+            "average_ms": 9.4964,
+            "median_ms": 3.074,
+            "min_ms": 2.6956,
+            "max_ms": 28.1677,
+            "p95_ms": 28.0849
+        }
+    ]
+}

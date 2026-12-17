@@ -1,0 +1,23 @@
+{
+    "5": {
+        "id": 5,
+        "price": 35.0,
+        "quantity": 8,
+        "title": "How to finish Project 3 on time",
+        "topic": "programming"
+    },
+    "6": {
+        "id": 6,
+        "price": 30.0,
+        "quantity": 9,
+        "title": "Why theory classes are so hard.",
+        "topic": "education"
+    },
+    "7": {
+        "id": 7,
+        "price": 46.0,
+        "quantity": 0,
+        "title": "Spring in the Pioneer Valley",
+        "topic": "general"
+    }
+}
