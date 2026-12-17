@@ -1,0 +1,73 @@
+BAZAR LAB 2 - Selected actual execution output
+Extracted from recorded terminal runs; not a new run or complete log.
+
+=== PERFORMANCE ===
+experiment,requests,average_ms,median_ms,min_ms,max_ms,p95_ms
+Query without cache,100,14.3669,10.5722,5.2836,37.4106,33.114
+Query with cache,100,10.3285,3.8372,2.3074,28.6109,27.063
+Purchase without cache,30,103.6533,99.5975,88.2002,135.2169,129.3208
+Purchase with cache,30,104.0969,95.7682,90.5176,186.2251,143.2165
+Update consistency write,30,58.9883,57.127,45.9244,77.9547,76.8848
+Cache miss after update,30,17.79,11.4073,9.3509,35.6133,35.4879
+Cache hit after update,30,8.1692,3.5402,2.694,23.9824,23.4792
+Purchase consistency write,30,105.5574,104.3025,90.878,127.9173,125.0619
+Cache miss after purchase,30,14.5806,10.1036,5.3084,32.3776,30.912
+Cache hit after purchase,30,9.4964,3.074,2.6956,28.1677,28.0849
+Update consistency: 30/30 PASS
+Purchase consistency: 30/30 PASS
+ALL PERFORMANCE TESTS PASSED
+
+=== OVERHEAD ===
+update 1/10: 7.475 ms notification RTT sum
+update 2/10: 12.427 ms notification RTT sum
+update 3/10: 9.167 ms notification RTT sum
+update 4/10: 10.648 ms notification RTT sum
+update 5/10: 7.835 ms notification RTT sum
+update 6/10: 8.735 ms notification RTT sum
+update 7/10: 7.968 ms notification RTT sum
+update 8/10: 8.213 ms notification RTT sum
+update 9/10: 7.876 ms notification RTT sum
+update 10/10: 8.416 ms notification RTT sum
+purchase 1/10: 22.203 ms notification RTT sum
+purchase 2/10: 16.491 ms notification RTT sum
+purchase 3/10: 16.018 ms notification RTT sum
+purchase 4/10: 14.243 ms notification RTT sum
+purchase 5/10: 16.922 ms notification RTT sum
+purchase 6/10: 15.046 ms notification RTT sum
+purchase 7/10: 18.421 ms notification RTT sum
+purchase 8/10: 14.596 ms notification RTT sum
+purchase 9/10: 15.978 ms notification RTT sum
+purchase 10/10: 15.325 ms notification RTT sum
+OVERHEAD TEST PASSED; inventory restored; 10 test orders retained
+
+=== SECONDARY FAILURE ===
+HTTP 200 | Backend: http://catalog:5001 | Cache: DISABLED
+HTTP 502
+HTTP 200 | Backend: http://catalog:5001 | Cache: DISABLED
+HTTP 502
+
+=== SECONDARY RECOVERY ===
+HTTP 200 | Backend: http://catalog:5001 | Cache: DISABLED
+HTTP 200 | Backend: http://catalog2:5001 | Cache: DISABLED
+HTTP 200 | Backend: http://catalog:5001 | Cache: DISABLED
+HTTP 200 | Backend: http://catalog2:5001 | Cache: DISABLED
+
+=== FULL RESTART ===
+Container bazar-catalog-1 Started
+Container bazar-catalog2-1 Started
+Container bazar-order2-1 Started
+Container bazar-order-1 Started
+Container bazar-frontend-1 Started
+
+=== ORDER PRIMARY ===
+Count: 108 SHA256: 65c0578fec40fd1590618ce79316a00ba77cf0a51902ef77a56e1d8e96d0ad7b
+=== ORDER SECONDARY ===
+Count: 108 SHA256: 65c0578fec40fd1590618ce79316a00ba77cf0a51902ef77a56e1d8e96d0ad7b
+
+=== CACHE STATUS ===
+"enabled": true, "pending_books": [], "size": 0
+
+=== GIT STATUS ===
+On branch lab2
+Your branch is up to date with 'origin/lab2'.
+nothing to commit, working tree clean

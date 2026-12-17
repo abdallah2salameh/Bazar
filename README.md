@@ -1,103 +1,61 @@
-# Bazar.com — Distributed Online Book Store
+# Bazar.com - Distributed Online Book Store (Lab 2)
 
-## Project Overview
-
-Bazar.com is a distributed online bookstore developed for the Distributed and Operating Systems Lab 1.
-
-The system uses a two-tier microservices architecture consisting of three independent services communicating through HTTP REST APIs.
+Distributed Operating Systems, Fall 2026. Python, Flask, SQLite and Docker Compose.
 
 ## Architecture
 
-- **Frontend Service (Port 5000):** Receives client requests and forwards them to the appropriate backend service.
-- **Catalog Service (Port 5001):** Manages book information, topics, prices, and inventory.
-- **Order Service (Port 5002):** Processes purchases, updates inventory through the Catalog Service, and records successful orders.
+One Frontend with in-memory lookup cache and per-request round robin; two Catalog and two Order replicas. Primary-secondary synchronous REST replication and server-push invalidation before writes. Four persistent database volumes. Secondary writes forward to the primary; automatic failover is not implemented.
 
-The system uses Python, Flask, SQLite, and Docker Compose.
+## Run
 
-## REST API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/search/<topic>` | Search for books by topic |
-| GET | `/info/<book_id>` | Retrieve book details |
-| POST | `/purchase/<book_id>` | Purchase one copy of a book |
-| PATCH | `/update/<book_id>` | Update book price or stock (Catalog API) |
-
-## How to Run
-
-### Prerequisites
-
-- Docker Desktop with Linux containers
-- Docker Compose
-- Python 3 with the `requests` package (for local test scripts)
-
-### Start the System
-
-Clone the repository:
-
-```bash
-git clone https://github.com/abdallah2salameh/Bazar.git
-cd Bazar
-```
-
-Start all three services:
-
-```bash
-docker compose up --build -d
-```
-
-Verify the containers:
-
-```bash
-docker compose ps
-```
-
-### Test the Application
-
-Run the following commands in Windows PowerShell:
+Requires Docker Desktop (Linux containers) and Compose. For host tests, install Python and `pip install -r requirements.txt` in a virtual environment.
 
 ```powershell
-Invoke-RestMethod "http://127.0.0.1:5000/search/distributed%20systems"
-Invoke-RestMethod "http://127.0.0.1:5000/info/2"
-Invoke-RestMethod "http://127.0.0.1:5000/purchase/2" -Method Post
+git clone -b lab2 https://github.com/abdallah2salameh/Bazar.git
+cd Bazar
+docker compose up --build -d
+docker compose ps
+Invoke-RestMethod "http://127.0.0.1:5000/info/5"
+Invoke-RestMethod "http://127.0.0.1:5000/info/5"
+Invoke-RestMethod "http://127.0.0.1:5000/cache/stats"
 ```
 
-### Run Concurrency Test
+The frontend is available at http://127.0.0.1:5000. Only the frontend port is published. Fresh deployments seed both catalogs; existing Lab 1 databases require consistent snapshot initialization of the secondaries before accepting traffic. Do not overwrite existing synchronized volumes.
 
-Make sure the inventory of book 4 is set to one copy before running the test.
+## API
 
-```bash
-python tests/test_concurrency.py
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/info/<id>` | Book details (cached) |
+| GET | `/search/<topic>` | Topic search |
+| PATCH | `/update/<id>` | Price and/or quantity_delta |
+| POST | `/purchase/<id>` | Buy one copy |
+| GET | `/cache/stats` | Cache counters |
+| GET | `/stats/load-balancing` | Backend routing counts |
+| POST | `/cache/config` | Toggle cache with JSON enabled boolean |
+
+Example write commands (change persistent state; use a test deployment):
+
+```powershell
+Invoke-RestMethod -Method Patch -Uri "http://127.0.0.1:5000/update/5" -ContentType "application/json" -Body '{"quantity_delta":1}'
+Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:5000/purchase/5"
 ```
 
-The expected result is one successful purchase, one rejected purchase, and zero remaining stock.
+## Tests and results
 
-### View Logs
+On a dedicated test deployment with no other writers, run `python tests/test_performance.py` and `python tests/test_overhead.py` from the root. These tests temporarily modify inventory and retain test orders. If a recovery-state file exists, inspect it and restore the recorded state before repeating a failed test. The legacy `tests/test_concurrency.py` requires book 4 to have exactly one copy; do not run it against preserved Lab 1 inventory. The Lab 2 last-copy scenario was tested using book 7.
 
-```bash
-docker compose logs --tail=50
-```
+Mean query latency: 14.367 ms without cache, 10.329 ms with cache. 60/60 consistency trials and 20/20 overhead trials passed. See committed CSV/JSON results and reports in docs.
 
-### Stop the System
+## Persistence and limitations
 
-```bash
-docker compose down
-```
+`docker compose logs --tail=50` displays logs. `docker compose down` stops the system while preserving named volumes. Never use `docker compose down -v` to preserve data. GitHub stores source and results, not local database volumes.
 
-Docker named volumes preserve the SQLite databases when containers are removed. Do not use `docker compose down -v` unless you want to delete the database volumes.
-
-## Persistence and Concurrency
-
-Catalog and Order services use separate SQLite databases stored in Docker named volumes.
-
-Catalog uses conditional SQL updates to prevent inventory quantities from becoming negative when multiple purchase requests arrive concurrently.
-
-## Known Limitations
-
-Stock deduction and order logging occur in separate services without a distributed transaction. If the order service fails after inventory is decremented but before the order is stored, the inventory and order log may become inconsistent.
-
-The application uses Flask's development server and is intended for laboratory demonstration rather than production deployment.
+No atomic cross-service transaction, automatic failover or automatic replica recovery. Uncertain writes may require manual reconciliation. Flask development server is for laboratory use. The tested read outage and restart do not establish safety under every write failure.
 
 ## Documentation
 
-Execution logs and sample outputs are available in `docs/sample-output.txt`. A design document describing the system architecture, design decisions, limitations, and possible improvements is included in the `docs` directory.
+- [Lab 2 design](docs/lab2-design.pdf)
+- [Lab 2 performance](docs/lab2-performance.pdf)
+- [Lab 2 sample output](docs/lab2-sample-output.txt)
+- Lab 1 documentation remains in docs/design.md, docs/design.pdf and docs/sample-output.txt; the lab1-final tag preserves its source.
