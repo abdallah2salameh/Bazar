@@ -37,7 +37,7 @@ def init_db():
         """)
 
         initial_books = [
-            (1, "How to get a good grade in DOS in 40 minutes a day",
+           (1, "How to get a good grade in DOS in 40 minutes a day",
              "distributed systems", 10, 40),
 
             (2, "RPCs for Noobs",
@@ -47,7 +47,17 @@ def init_db():
              "undergraduate school", 8, 35),
 
             (4, "Cooking for the Impatient Undergrad",
-             "undergraduate school", 6, 25)
+             "undergraduate school", 6, 25),
+
+            # Lab 2 new books
+            (5, "How to finish Project 3 on time",
+             "programming", 10, 35),
+
+            (6, "Why theory classes are so hard.",
+             "education", 10, 30),
+
+            (7, "Spring in the Pioneer Valley",
+             "general", 10, 45)
         ]
 
         # Existing records will not be reset
