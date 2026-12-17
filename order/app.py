@@ -2,6 +2,7 @@ import os
 import math
 import sqlite3
 import requests
+import time
 from uuid import uuid4
 
 from pathlib import Path
@@ -10,6 +11,20 @@ from flask import Flask, jsonify, request
 
 
 app = Flask(__name__)
+app.logger.setLevel("INFO")
+
+def timed_cache_post(action, book_id, operation_id, url, **kwargs):
+    """Measure actual backend-to-frontend HTTP round trips."""
+    start = time.perf_counter()
+    response = requests.post(url, **kwargs)
+    elapsed_ms = (time.perf_counter() - start) * 1000
+    app.logger.info(
+        "CACHE_RTT replica=%s action=%s book=%s operation=%s status=%s ms=%.6f",
+        REPLICA_ID, action, book_id, operation_id,
+        response.status_code, elapsed_ms
+    )
+    return response
+
 
 
 # ==========================================
@@ -149,7 +164,7 @@ def cache_notify(action, book_id, operation_id):
     if not FRONTEND_URL:
         return False
     try:
-        response = requests.post(
+        response = timed_cache_post(action, book_id, operation_id,
             f"{FRONTEND_URL}/internal/cache/{action}/{book_id}",
             json={"operation_id": operation_id, "replica": REPLICA_ID},
             timeout=5,

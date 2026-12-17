@@ -1,8 +1,8 @@
-
 import os
 import sqlite3
 import math
 import requests
+import time
 
 from pathlib import Path
 from threading import RLock
@@ -11,6 +11,20 @@ from flask import Flask, jsonify, request
 
 
 app = Flask(__name__)
+app.logger.setLevel("INFO")
+
+def timed_cache_post(action, book_id, operation_id, url, **kwargs):
+    """Measure actual backend-to-frontend HTTP round trips."""
+    start = time.perf_counter()
+    response = requests.post(url, **kwargs)
+    elapsed_ms = (time.perf_counter() - start) * 1000
+    app.logger.info(
+        "CACHE_RTT replica=%s action=%s book=%s operation=%s status=%s ms=%.6f",
+        REPLICA_ID, action, book_id, operation_id,
+        response.status_code, elapsed_ms
+    )
+    return response
+
 
 
 # ==========================================
@@ -366,7 +380,7 @@ def invalidate_cache(book_id, operation_id):
 
     try:
 
-        response = requests.post(
+        response = timed_cache_post("invalidate", book_id, operation_id,
             f"{FRONTEND_URL}/internal/cache/invalidate/{book_id}",
             json={
                 "operation_id": operation_id,
@@ -407,7 +421,7 @@ def finish_cache_update(book_id, operation_id):
 
     try:
 
-        response = requests.post(
+        response = timed_cache_post("complete", book_id, operation_id,
             f"{FRONTEND_URL}/internal/cache/complete/{book_id}",
             json={
                 "operation_id": operation_id,

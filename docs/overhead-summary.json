@@ -1,0 +1,16 @@
+{
+  "update": {
+    "trials": 10,
+    "calls": 30,
+    "mean_notification_sum_ms": 8.8759977,
+    "invalidate_mean_rtt_ms": 2.92875225,
+    "complete_mean_rtt_ms": 3.0184932
+  },
+  "purchase": {
+    "trials": 10,
+    "calls": 60,
+    "mean_notification_sum_ms": 16.5242761,
+    "invalidate_mean_rtt_ms": 2.66179595,
+    "complete_mean_rtt_ms": 2.93854615
+  }
+}
