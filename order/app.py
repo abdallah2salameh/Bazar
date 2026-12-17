@@ -1,15 +1,41 @@
 
-from flask import Flask, jsonify
-import requests
-import sqlite3
 import os
+import math
+import sqlite3
+import requests
+
 from pathlib import Path
+from threading import RLock
+from flask import Flask, jsonify, request
+
 
 app = Flask(__name__)
 
+
+# ==========================================
+# Lab 2 - Replication Configuration
+# ==========================================
+
+REPLICA_ID = os.getenv("REPLICA_ID", "order1")
+
+IS_PRIMARY = os.getenv(
+    "IS_PRIMARY", "true"
+).lower() == "true"
+
+PRIMARY_URL = os.getenv("PRIMARY_URL", "")
+PEER_URL = os.getenv("PEER_URL", "")
+
 CATALOG_URL = os.getenv(
-    "CATALOG_URL", "http://127.0.0.1:5001"
+    "CATALOG_URL",
+    "http://127.0.0.1:5001"
 )
+
+write_lock = RLock()
+
+
+# ==========================================
+# Database Configuration
+# ==========================================
 
 DB_PATH = Path(
     os.getenv(
@@ -18,11 +44,64 @@ DB_PATH = Path(
     )
 )
 
-# Initialize the order database
+REPLICATION_MARKER = DB_PATH.with_suffix(
+    ".replication_pending"
+)
+
+
+# ==========================================
+# Failure Handling
+# ==========================================
+
+def replication_blocked():
+
+    return REPLICATION_MARKER.exists()
+
+
+def mark_replication_pending():
+
+    with REPLICATION_MARKER.open(
+        "w", encoding="utf-8"
+    ) as marker:
+
+        marker.write(
+            "Purchase or replication state uncertain"
+        )
+
+        marker.flush()
+
+        os.fsync(marker.fileno())
+
+
+def clear_replication_pending():
+
+    REPLICATION_MARKER.unlink(missing_ok=True)
+
+
+# ==========================================
+# Database Connection
+# ==========================================
+
+def get_db_connection():
+
+    conn = sqlite3.connect(DB_PATH, timeout=10)
+
+    conn.row_factory = sqlite3.Row
+
+    return conn
+
+
+# ==========================================
+# Database Initialization
+# ==========================================
+
 def init_db():
-    conn = sqlite3.connect(DB_PATH)
+
+    conn = get_db_connection()
 
     try:
+
+        # Preserve the existing Lab 1 orders.
         conn.execute("""
             CREATE TABLE IF NOT EXISTS orders (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -32,101 +111,431 @@ def init_db():
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP
             )
         """)
+
         conn.commit()
+
     finally:
+
         conn.close()
 
 
-# Save a successful order
-def save_order(book_id, title, price):
-    conn = sqlite3.connect(DB_PATH)
+# ==========================================
+# Replication Status
+# ==========================================
 
-    try:
-        cursor = conn.execute("""
-            INSERT INTO orders (book_id, title, price)
-            VALUES (?, ?, ?)
-        """, (book_id, title, price))
+@app.route("/internal/status", methods=["GET"])
+def replication_status():
 
-        conn.commit()
-        return cursor.lastrowid
-    finally:
-        conn.close()
+    with write_lock:
+
+        blocked = replication_blocked()
+
+        return jsonify({
+            "replica": REPLICA_ID,
+            "primary": IS_PRIMARY,
+            "ready": not blocked,
+            "recovery_required": blocked
+        }), 503 if blocked else 200
 
 
-# POST /purchase/2
-@app.route("/purchase/<int:book_id>", methods=["POST"])
-def purchase_book(book_id):
+# ==========================================
+# Replication Sender
+# ==========================================
 
-    # Step 1: Query catalog for book information
-    try:
-        response = requests.get(
-            f"{CATALOG_URL}/info/{book_id}",
-            timeout=5
+def replicate_to_peer(order):
+
+    if not PEER_URL:
+
+        app.logger.error(
+            "Order peer URL is not configured"
         )
 
-        if response.status_code == 404:
-            return jsonify({"error": "Book not found"}), 404
+        return False
+
+    try:
+
+        response = requests.put(
+            f"{PEER_URL}/internal/replicate/{order['id']}",
+            json=order,
+            timeout=15
+        )
 
         if response.status_code != 200:
-            return jsonify({"error": "Catalog query failed"}), 502
 
-        book = response.json()
+            app.logger.error(
+                "Order replication failed: HTTP %s",
+                response.status_code
+            )
 
-        # Step 2: Check stock
-        if book["quantity"] <= 0:
-            return jsonify({"error": "Out of stock"}), 409
+            return False
 
-        # Step 3: Decrease stock by one
-        update_response = requests.patch(
-            f"{CATALOG_URL}/update/{book_id}",
-            json={"quantity_delta": -1},
-            timeout=5
+        app.logger.info(
+            "Order %s replicated successfully",
+            order["id"]
         )
 
-        if update_response.status_code == 409:
-            return jsonify({"error": "Out of stock"}), 409
+        return True
 
-        if update_response.status_code == 404:
-            return jsonify({"error": "Book not found"}), 404
+    except requests.exceptions.RequestException as exc:
 
-        if update_response.status_code != 200:
-            return jsonify({"error": "Stock update failed"}), 502
-
-        updated_book = update_response.json()["book"]
-
-    except requests.exceptions.RequestException:
-        return jsonify({"error": "Catalog unavailable"}), 502
-
-    # Step 4: Save successful order
-    try:
-        order_id = save_order(
-            book_id,
-            book["title"],
-            book["price"]
+        app.logger.error(
+            "Order replication failed: %s",
+            exc
         )
-    except sqlite3.Error:
-        app.logger.exception("Failed to save order")
-        return jsonify({"error": "Order storage failed"}), 500
 
-    app.logger.info(
-        "Bought book %s (order %s)",
-        book["title"],
-        order_id
-    )
+        return False
 
-    # Step 5: Return purchase result
-    return jsonify({
-        "message": f"bought book {book['title']}",
-        "order_id": order_id,
+
+# ==========================================
+# Internal Replication Receiver
+# ==========================================
+
+@app.route(
+    "/internal/replicate/<int:order_id>",
+    methods=["PUT"]
+)
+def replicate_order(order_id):
+
+    if IS_PRIMARY:
+
+        return jsonify({
+            "error": "Replication endpoint is secondary only"
+        }), 403
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+
+        return jsonify({
+            "error": "Invalid replication data"
+        }), 400
+
+    book_id = data.get("book_id")
+    title = data.get("title")
+    price = data.get("price")
+    created_at = data.get("created_at")
+
+    if type(book_id) is not int or book_id <= 0:
+
+        return jsonify({
+            "error": "Invalid book ID"
+        }), 400
+
+    if not isinstance(title, str) or not title:
+
+        return jsonify({
+            "error": "Invalid book title"
+        }), 400
+
+    if (
+        isinstance(price, bool)
+        or not isinstance(price, (int, float))
+        or not math.isfinite(price)
+        or price < 0
+    ):
+
+        return jsonify({
+            "error": "Invalid price"
+        }), 400
+
+    if not isinstance(created_at, str) or not created_at:
+
+        return jsonify({
+            "error": "Invalid creation timestamp"
+        }), 400
+
+    expected_order = {
+        "id": order_id,
         "book_id": book_id,
-        "remaining_stock": updated_book["quantity"]
-    }), 200
+        "title": title,
+        "price": price,
+        "created_at": created_at
+    }
 
+    with write_lock:
+
+        conn = get_db_connection()
+
+        try:
+
+            conn.execute("BEGIN IMMEDIATE")
+
+            existing_order = conn.execute("""
+                SELECT *
+                FROM orders
+                WHERE id = ?
+            """, (order_id,)).fetchone()
+
+            # Make repeated replication requests safe.
+            if existing_order is not None:
+
+                if dict(existing_order) == expected_order:
+
+                    return jsonify({
+                        "message": "Order already replicated",
+                        "order_id": order_id,
+                        "replica": REPLICA_ID
+                    }), 200
+
+                return jsonify({
+                    "error": "Order ID conflict"
+                }), 409
+
+            # Preserve the exact ID and timestamp
+            # generated by the primary replica.
+            conn.execute("""
+                INSERT INTO orders (
+                    id,
+                    book_id,
+                    title,
+                    price,
+                    created_at
+                )
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                order_id,
+                book_id,
+                title,
+                price,
+                created_at
+            ))
+
+            conn.commit()
+
+            app.logger.info(
+                "Replica %s synchronized order %s",
+                REPLICA_ID,
+                order_id
+            )
+
+            return jsonify({
+                "message": "Order replication successful",
+                "order_id": order_id,
+                "replica": REPLICA_ID
+            }), 200
+
+        except sqlite3.Error:
+
+            conn.rollback()
+
+            app.logger.exception(
+                "Secondary order storage failed"
+            )
+
+            return jsonify({
+                "error": "Secondary order storage failed"
+            }), 500
+
+        finally:
+
+            conn.close()
+
+
+# ==========================================
+# POST /purchase/<book_id>
+# ==========================================
+
+@app.route(
+    "/purchase/<int:book_id>",
+    methods=["POST"]
+)
+def purchase_book(book_id):
+
+    # ======================================
+    # Secondary forwards purchases
+    # ======================================
+
+    if not IS_PRIMARY:
+
+        if not PRIMARY_URL:
+
+            return jsonify({
+                "error": "Primary order URL not configured"
+            }), 503
+
+        try:
+
+            response = requests.post(
+                f"{PRIMARY_URL}/purchase/{book_id}",
+                timeout=90
+            )
+
+            return jsonify(
+                response.json()
+            ), response.status_code
+
+        except (requests.exceptions.RequestException, ValueError):
+
+            return jsonify({
+                "error": "Primary order unavailable",
+                "outcome_uncertain": True
+            }), 502
+
+    # ======================================
+    # Primary processes the purchase
+    # ======================================
+
+    with write_lock:
+
+        if replication_blocked():
+
+            return jsonify({
+                "error": "Order recovery required",
+                "recovery_required": True
+            }), 503
+
+        conn = None
+
+        try:
+
+            # Mark the operation before changing stock.
+            mark_replication_pending()
+
+            # Catalog performs the stock validation
+            # and decrement as one serialized operation.
+            response = requests.patch(
+                f"{CATALOG_URL}/update/{book_id}",
+                json={
+                    "quantity_delta": -1
+                },
+                timeout=45
+            )
+
+            # These responses indicate a rejected purchase.
+            if response.status_code == 404:
+
+                clear_replication_pending()
+
+                return jsonify({
+                    "error": "Book not found"
+                }), 404
+
+            if response.status_code == 409:
+
+                clear_replication_pending()
+
+                return jsonify({
+                    "error": "Out of stock"
+                }), 409
+
+            if response.status_code != 200:
+
+                return jsonify({
+                    "error": "Catalog stock update failed",
+                    "recovery_required": True
+                }), 503
+
+            # Use the values returned by the actual update.
+            book = response.json()["book"]
+
+            conn = get_db_connection()
+
+            conn.execute("BEGIN IMMEDIATE")
+
+            cursor = conn.execute("""
+                INSERT INTO orders (
+                    book_id,
+                    title,
+                    price
+                )
+                VALUES (?, ?, ?)
+            """, (
+                book_id,
+                book["title"],
+                book["price"]
+            ))
+
+            order_id = cursor.lastrowid
+
+            order = dict(
+                conn.execute("""
+                    SELECT *
+                    FROM orders
+                    WHERE id = ?
+                """, (order_id,)).fetchone()
+            )
+
+            # Replicate before committing locally.
+            if PEER_URL:
+
+                if not replicate_to_peer(order):
+
+                    conn.rollback()
+
+                    return jsonify({
+                        "error": "Order replication failed",
+                        "recovery_required": True
+                    }), 503
+
+            conn.commit()
+
+            clear_replication_pending()
+
+            app.logger.info(
+                "Bought book %s (order %s) via %s",
+                book["title"],
+                order_id,
+                REPLICA_ID
+            )
+
+            return jsonify({
+                "message": f"bought book {book['title']}",
+                "order_id": order_id,
+                "book_id": book_id,
+                "remaining_stock": book["quantity"]
+            }), 200
+
+        except requests.exceptions.RequestException as exc:
+
+            app.logger.error(
+                "Catalog communication failed: %s",
+                exc
+            )
+
+            return jsonify({
+                "error": "Catalog unavailable",
+                "recovery_required": replication_blocked()
+            }), 502
+
+        except (sqlite3.Error, OSError, ValueError, KeyError):
+
+            if conn is not None:
+
+                conn.rollback()
+
+            app.logger.exception(
+                "Purchase processing failed"
+            )
+
+            return jsonify({
+                "error": "Purchase processing failed",
+                "recovery_required": replication_blocked()
+            }), 500
+
+        finally:
+
+            if conn is not None:
+
+                conn.close()
+
+
+# ==========================================
+# Service Startup
+# ==========================================
 
 if __name__ == "__main__":
+
     init_db()
+
+    app.logger.info(
+        "Starting order replica %s | Primary: %s",
+        REPLICA_ID,
+        IS_PRIMARY
+    )
+
     app.run(
-        host="0.0.0.0",
+        host=os.getenv("HOST", "0.0.0.0"),
         port=5002,
-        debug=False
+        debug=False,
+        threaded=True
     )

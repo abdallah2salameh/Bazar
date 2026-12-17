@@ -1,40 +1,112 @@
 
 services:
 
+  # ==========================================
+  # Catalog Primary
+  # ==========================================
+
   catalog:
     build: .
     command: python catalog/app.py
     environment:
       HOST: "0.0.0.0"
       DB_PATH: /data/catalog.db
+      REPLICA_ID: catalog1
+      IS_PRIMARY: "true"
+      PEER_URL: http://catalog2:5001
+      FRONTEND_URL: http://frontend:5000
     volumes:
       - catalog_data:/data
+
+
+  # ==========================================
+  # Catalog Secondary
+  # ==========================================
+
+  catalog2:
+    build: .
+    command: python catalog/app.py
+    environment:
+      HOST: "0.0.0.0"
+      DB_PATH: /data/catalog.db
+      REPLICA_ID: catalog2
+      IS_PRIMARY: "false"
+      PRIMARY_URL: http://catalog:5001
+      FRONTEND_URL: http://frontend:5000
+    volumes:
+      - catalog2_data:/data
+
+
+  # ==========================================
+  # Order Primary
+  # ==========================================
 
   order:
     build: .
     command: python order/app.py
     environment:
       HOST: "0.0.0.0"
-      CATALOG_URL: http://catalog:5001
       DB_PATH: /data/orders.db
+      REPLICA_ID: order1
+      IS_PRIMARY: "true"
+      PEER_URL: http://order2:5002
+      CATALOG_URL: http://catalog:5001
     volumes:
       - order_data:/data
     depends_on:
       - catalog
+      - catalog2
+
+
+  # ==========================================
+  # Order Secondary
+  # ==========================================
+
+  order2:
+    build: .
+    command: python order/app.py
+    environment:
+      HOST: "0.0.0.0"
+      DB_PATH: /data/orders.db
+      REPLICA_ID: order2
+      IS_PRIMARY: "false"
+      PRIMARY_URL: http://order:5002
+      CATALOG_URL: http://catalog2:5001
+    volumes:
+      - order2_data:/data
+    depends_on:
+      - catalog
+      - catalog2
+
+
+  # ==========================================
+  # Frontend
+  # Load Balancing + In-Memory Cache
+  # ==========================================
 
   frontend:
     build: .
     command: python frontend/app.py
     environment:
       HOST: "0.0.0.0"
-      CATALOG_URL: http://catalog:5001
-      ORDER_URL: http://order:5002
+      CATALOG_URLS: "http://catalog:5001,http://catalog2:5001"
+      ORDER_URLS: "http://order:5002,http://order2:5002"
+      CACHE_ENABLED: "true"
     ports:
       - "127.0.0.1:5000:5000"
     depends_on:
       - catalog
+      - catalog2
       - order
+      - order2
+
+
+# ==========================================
+# Persistent Database Volumes
+# ==========================================
 
 volumes:
   catalog_data:
+  catalog2_data:
   order_data:
+  order2_data:
