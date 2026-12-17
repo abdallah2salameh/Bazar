@@ -1,4 +1,3 @@
-
 import os
 import logging
 import requests
@@ -206,9 +205,7 @@ def get_book_info(book_id):
 
     with cache_lock:
 
-        generation = cache_generations.get(
-            book_id, 0
-        )
+        generation = cache_generations.setdefault(book_id, 0)
 
         updating = book_id in pending_updates
 
@@ -325,7 +322,7 @@ def search_books(topic):
 def purchase_book(book_id):
 
     # Purchases always go to Order Server.
-    # Catalog handles stock invalidation.
+    # Order and Catalog handle server-push invalidation.
 
     data, status, backend = backend_request(
         "order",
